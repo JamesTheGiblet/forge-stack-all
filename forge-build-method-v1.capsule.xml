@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Forge Stack — Build Method
+  Layer L3 (Discipline). A behaviour capsule.
+  How an idea becomes a locked concept, a validated roadmap, and versioned, tested code.
+-->
+<capsule kind="behaviour" layer="L3" version="1.0">
+
+  <!-- ============================================================ -->
+  <identity>
+    <id>forge-discipline/build-method-v1</id>
+    <name>Forge Build Method</name>
+    <about>The full path from idea to shipped, versioned code, using two or more AI models and one human authority.</about>
+    <author>James Gilbert (Giblets Forge)</author>
+    <licence>MSL-1.0</licence>
+  </identity>
+
+  <scope>
+    <covers>Ideation, adversarial review, roadmap, validation, build loop, versioning, archiving and changelog.</covers>
+    <does_not_cover>Domain content, language or framework choices, or what any primitive means.</does_not_cover>
+  </scope>
+
+  <inherits>
+    <capsule>forge-stack/primitives-v1</capsule>
+    <capsule>forge-stack/interpreter-v1</capsule>
+  </inherits>
+
+  <authority>
+    <ruled_by>James Gilbert</ruled_by>
+    <may_change>Author only, by a new version of this capsule.</may_change>
+  </authority>
+
+  <!-- ============================================================ -->
+  <declaration>
+
+    <roles>
+      <role name="Generator">An AI model that researches and writes. Produces the README, roadmap drafts and fixes.</role>
+      <role name="Critic">A second, different AI model that pokes holes. Never the same model or session as the Generator.</role>
+      <role name="Authority">James. The only role that rules, validates, locks or approves a version.</role>
+      <role name="Builder">The environment where code is made and run: VS Code or Termux.</role>
+      <rule>AI roles flag and propose. Only the Authority rules.</rule>
+    </roles>
+
+    <!-- ========== STAGE 1 ========== -->
+    <stage order="1" name="Ideate">
+      <step>Authority states the idea.</step>
+      <step>Generator researches it and writes a README: purpose, scope, how it works, what it is not, and its unknowns.</step>
+      <output>README draft v0.x</output>
+    </stage>
+
+    <!-- ========== STAGE 2 ========== -->
+    <stage order="2" name="Challenge">
+      <step>Critic reviews the README and lists holes: gaps, contradictions, risks, false assumptions, cheaper alternatives.</step>
+      <step>Each hole is graded CRITICAL, MAJOR or MINOR.</step>
+      <step>Generator answers each hole: fixed, rejected with a reason, or moved to unknowns.</step>
+      <step>Repeat until the exit condition is met.</step>
+      <exit_condition>One full Critic round raises no new CRITICAL or MAJOR holes.</exit_condition>
+      <guard>If three rounds pass without meeting the exit condition, stop and bring it to the Authority. The concept may not be viable.</guard>
+    </stage>
+
+    <!-- ========== STAGE 3 ========== -->
+    <stage order="3" name="Viability gate">
+      <step>Authority reads the final README and the hole log.</step>
+      <ruling>VIABLE (go to roadmap), REWORK (back to Stage 2), or PARK (document and shelve).</ruling>
+      <note>Parking is a valid outcome. A parked idea is documented in full and kept, never deleted.</note>
+    </stage>
+
+    <!-- ========== STAGE 4 ========== -->
+    <stage order="4" name="Roadmap">
+      <step>Generator converts the README into phases.</step>
+      <step>Each phase is broken into tasks.</step>
+      <step>Each task has: a spec, its test, and a clear done condition.</step>
+      <step>Each phase has its own exit test proving the phase works as a whole.</step>
+      <output>Roadmap draft</output>
+    </stage>
+
+    <!-- ========== STAGE 5 ========== -->
+    <stage order="5" name="Validate and lock">
+      <step>Authority validates the roadmap: order, scope, tests, done conditions.</step>
+      <step>Critic confirms: checks for missing tasks, untestable tasks and hidden dependencies.</step>
+      <step>Generator fixes everything raised.</step>
+      <step>Authority locks the roadmap.</step>
+      <rule>A locked roadmap is never edited. Changes become a new roadmap version with a changelog entry.</rule>
+      <output>Locked roadmap vN</output>
+    </stage>
+
+    <!-- ========== STAGE 6 ========== -->
+    <stage order="6" name="Build">
+      <environment>VS Code or Termux</environment>
+      <task_loop note="Run for every task, in roadmap order.">
+        <step order="1">Spec: restate the task's spec before touching code.</step>
+        <step order="2">Test first: write the test before the code. It should fail.</step>
+        <step order="3">Build: write the code to the spec.</step>
+        <step order="4">Test: run it. It should now pass.</step>
+        <step order="5">Validate: Authority confirms it does what the spec meant, not just what the test checks.</step>
+      </task_loop>
+      <rule>A task is not done until it passes step 5.</rule>
+      <rule>A phase is not done until its phase exit test passes.</rule>
+      <rule>Tests must fail loudly. A check that cannot run is a failure, never a skip.</rule>
+    </stage>
+
+    <!-- ========== STAGE 7 ========== -->
+    <stage order="7" name="Version and archive">
+      <rule id="NEVER-OVERWRITE">Never overwrite a working version. Every change is a new version.</rule>
+      <rule id="MINOR">Task-level changes bump the minor version (v1.2 → v1.3).</rule>
+      <rule id="MAJOR">A whole version up (v1 → v2) happens when a phase completes or the design changes.</rule>
+      <rule id="ARCHIVE">On a whole version up: archive the previous version intact, then consolidate the code into the new version.</rule>
+      <rule id="CONSOLIDATE">Consolidation removes dead code and duplication only. It never changes behaviour; tests must pass unchanged.</rule>
+    </stage>
+
+    <!-- ========== STAGE 8 ========== -->
+    <stage order="8" name="Changelog">
+      <format>
+        <rule>Latest entry at the top.</rule>
+        <rule>Each entry has a version, a date and three sections.</rule>
+        <section name="Good">What worked or was achieved.</section>
+        <section name="Bad">What went wrong or was weak.</section>
+        <section name="Ugly">Hacks, debt, known risks and anything embarrassing but true.</section>
+        <ratings>Confidence, Risk and Severity on a 0–10 scale (not 0.00–2.00, to avoid clashing with λ).</ratings>
+      </format>
+      <rule>Entries are never edited or deleted. Mistakes are fixed by a new correction entry.</rule>
+    </stage>
+
+  </declaration>
+
+  <!-- ============================================================ -->
+  <unknowns>
+    <open>How different the Critic must be from the Generator: a different model family, or just a fresh session?</open>
+    <open>Whether a CRITICAL hole found during Build sends the project back to Stage 2 or becomes a new roadmap version.</open>
+    <open>Where the hole log lives, and whether it is archived alongside the README.</open>
+  </unknowns>
+
+  <test>
+    Give this capsule, plus an idea, to two fresh models and the Authority. They produce a locked roadmap
+    and a first tested task without anyone explaining the method.
+  </test>
+
+</capsule>

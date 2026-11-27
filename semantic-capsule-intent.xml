@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Semantic Capsule — Pure Intent
+  The idea before the machinery. No signing, no ledger, no hashing.
+  Author: James Gilbert (Giblets Forge)
+  Licence: MSL-1.0
+-->
+<semantic_capsule_intent version="1.0">
+
+  <origin>
+    <problem name="The 4:47 AM problem">
+      Meaning dies at the handover. Every new session, every new model, every new tool starts blank.
+      The human re-explains, the AI re-guesses, and the work drifts each time.
+    </problem>
+    <answer>
+      Put the meaning in a container that survives the handover, so any reader picks up
+      exactly where the last one left off.
+    </answer>
+  </origin>
+
+  <definition>
+    A semantic capsule is a self-contained, portable declaration of meaning that any capable reader,
+    human or AI, can load cold and act on correctly, without the conversation that produced it.
+  </definition>
+
+  <purpose>
+    <aim>Carry meaning across sessions, models and tools without loss.</aim>
+    <aim>Replace re-explaining with loading.</aim>
+    <aim>Make the author's intent the authority, not the reader's guess.</aim>
+    <aim>Let work continue from a known state instead of a reconstructed one.</aim>
+  </purpose>
+
+  <properties note="What makes something a capsule in intent.">
+    <property name="Self-contained">Everything needed to act is inside it, or named explicitly as inherited.</property>
+    <property name="Portable">Not tied to one model, vendor, tool or session.</property>
+    <property name="Declared">States its meaning outright. Nothing is implied or left to inference.</property>
+    <property name="Cold-loadable">Works for a reader with zero prior context.</property>
+    <property name="Bounded">Says what it covers and what it does not.</property>
+    <property name="Authoritative">When the capsule and the reader's assumptions disagree, the capsule wins.</property>
+    <property name="Honest about gaps">Unknowns are declared as unknowns, never filled in silently.</property>
+    <property name="Composable">One capsule can inherit another instead of repeating it.</property>
+  </properties>
+
+  <kinds>
+    <kind name="State">
+      <carries>What is: facts, decisions, rules, the current shape of a project or world.</carries>
+      <example>A project's ratified decisions; a story's canon; a world's hard rules.</example>
+    </kind>
+    <kind name="Behaviour">
+      <carries>How to work: a method, a voice, a discipline the reader takes on.</carries>
+      <example>The fiction canon spec; james-voice; james-style.</example>
+    </kind>
+    <note>Most real capsules lean one way. A strong capsule can carry both, but should say which part is which.</note>
+  </kinds>
+
+  <anatomy note="The minimum a capsule needs, in intent.">
+    <part name="Identity">What this capsule is called and what it is about.</part>
+    <part name="Scope">What it covers, and what it explicitly does not.</part>
+    <part name="Inherits">Which other capsules it builds on, if any.</part>
+    <part name="Declaration">The meaning itself: the facts, rules or method.</part>
+    <part name="Authority">Who ruled it, and who may change it.</part>
+    <part name="Unknowns">What is still open or deliberately sealed.</part>
+  </anatomy>
+
+  <reader_contract note="What any reader of a capsule agrees to.">
+    <obligation>Load the capsule before acting.</obligation>
+    <obligation>Treat its declarations as authoritative over its own assumptions.</obligation>
+    <obligation>Stay inside its scope; say so when asked to go beyond it.</obligation>
+    <obligation>Never fill a declared unknown with invention.</obligation>
+    <obligation>Flag conflicts to the authority rather than resolving them alone.</obligation>
+  </reader_contract>
+
+  <is_not>
+    <item>Not a chat log. It carries the meaning, not the conversation that found it.</item>
+    <item>Not a summary. A summary describes; a capsule declares.</item>
+    <item>Not enforcement. It tells a reader what is true and how to act; it cannot make them comply.</item>
+    <item>Not tied to a format. JSON, XML or prose can all carry the intent.</item>
+  </is_not>
+
+  <layers_above note="Optional machinery that serves the intent but is not the intent.">
+    <layer name="Trust">Signing and hashing answer "has this been changed?" (SCP, sc)</layer>
+    <layer name="History">A ledger answers "how did it get this way?" (ChronoSCRIBE)</layer>
+    <layer name="Classification">Lenses answer "how sure are we of each claim?" (DataCube)</layer>
+    <layer name="Reliability">Scores answer "how far do we trust the source?" (Leighton Weight)</layer>
+    <layer name="Consequence">A human gate answers "who may act on it?" (HAL)</layer>
+    <principle>The capsule comes first. Every layer exists to protect the meaning it carries.</principle>
+  </layers_above>
+
+  <test note="A capsule meets its intent if this is true.">
+    Hand it to a capable reader who has never seen the project. Without asking a single question,
+    they act the way the author would have wanted.
+  </test>
+
+</semantic_capsule_intent>

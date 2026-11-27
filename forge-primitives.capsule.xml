@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Forge Stack — Primitive Registry
+  A state capsule. Defines the shared vocabulary every other capsule inherits.
+  Capsules may USE and CONFIGURE these primitives. They may never REDEFINE them.
+-->
+<capsule kind="state" version="1.0">
+
+  <!-- ============================================================ -->
+  <identity>
+    <id>forge-stack/primitives-v1</id>
+    <name>Forge Stack Primitive Registry</name>
+    <about>The irreducible units of meaning the Forge Stack is built from.</about>
+    <author>James Gilbert (Giblets Forge)</author>
+    <licence>MSL-1.0</licence>
+  </identity>
+
+  <!-- ============================================================ -->
+  <scope>
+    <covers>The definition, invariants and configurable surface of each primitive.</covers>
+    <does_not_cover>Domain meaning (that belongs to consumer capsules), implementation code, signing, or storage.</does_not_cover>
+  </scope>
+
+  <inherits>none — this is the root vocabulary</inherits>
+
+  <!-- ============================================================ -->
+  <authority>
+    <ruled_by>James Gilbert</ruled_by>
+    <may_change>Author only. A change to a primitive is a new version of this capsule, never an edit to the existing one.</may_change>
+    <precedence>If any capsule's wording conflicts with a definition here, this capsule wins.</precedence>
+  </authority>
+
+  <!-- ============================================================ -->
+  <binding_rules>
+    <rule id="USE">A capsule may reference any primitive by name without re-explaining it.</rule>
+    <rule id="CONFIGURE">A capsule may set a primitive's configurable values only, within declared bounds.</rule>
+    <rule id="RESTRICT">A capsule may narrow a primitive (e.g. leave a lens empty by design), never widen it.</rule>
+    <rule id="NO-REDEFINE">A capsule may never change a primitive's definition or invariants.</rule>
+    <rule id="COMPILED">Primitives marked binding="compiled" cannot be configured by capsules at all.</rule>
+  </binding_rules>
+
+  <!-- ============================================================ -->
+  <declaration>
+
+    <primitive name="capsule" binding="declarable">
+      <definition>A self-contained, portable declaration of meaning that a reader can load cold and act on correctly.</definition>
+      <invariants>
+        <i>Has identity, scope, declaration and authority.</i>
+        <i>Declares its unknowns rather than hiding them.</i>
+        <i>A content change makes a new version; it never silently overwrites.</i>
+      </invariants>
+      <configurable>kind (state | behaviour | both), inherits</configurable>
+    </primitive>
+
+    <primitive name="claim" binding="declarable">
+      <definition>A single assertion about an entity, held in exactly one lens.</definition>
+      <invariants>
+        <i>Has text, a source and a lens.</i>
+        <i>Has a status: ACTIVE, CANON or RETCONNED.</i>
+        <i>May point at another claim it contradicts; contradiction is a relation, not a bin.</i>
+      </invariants>
+      <configurable>optional fields a consumer chooses to use (e.g. scene, stake)</configurable>
+    </primitive>
+
+    <primitive name="source" binding="declarable">
+      <definition>Whoever or whatever a claim comes from: a character, a witness, a document, narration, a data feed.</definition>
+      <invariants>
+        <i>Every claim has exactly one source.</i>
+        <i>Narration is a source, and the only one that defaults to FACT.</i>
+      </invariants>
+      <configurable>naming scheme (e.g. W01–W17, C01)</configurable>
+    </primitive>
+
+    <primitive name="lens" binding="declarable">
+      <definition>A bin that says what kind of claim something is. Bins, not scores.</definition>
+      <set>
+        <lens name="FACT">Asserted by an authoritative source, or independently corroborated.</lens>
+        <lens name="OPINION">Claimed, believed or assessed by a source; not corroborated.</lens>
+        <lens name="COUNTER">Counterevidence only. Empty means disconfirmation was not sought, not that a claim is true.</lens>
+        <lens name="FICTION">Known to the author as true or false, but never confirmed by the system.</lens>
+        <lens name="CONTEXT">The frame a claim is true within.</lens>
+        <lens name="UNKNOWN">An open question, either SEALED (never answered by design) or OPEN (owed an answer).</lens>
+      </set>
+      <invariants>
+        <i>The six lens names and meanings are fixed.</i>
+        <i>Agreement between unverified sources never promotes a claim to FACT.</i>
+      </invariants>
+      <configurable>which lenses a consumer uses; any lens may be declared empty by design</configurable>
+    </primitive>
+
+    <primitive name="cube" binding="declarable">
+      <definition>A container of claims about one entity, sorted into lenses.</definition>
+      <invariants>
+        <i>One entity per cube.</i>
+        <i>Has a stable identifier that never changes once minted.</i>
+        <i>Namespaced as event.*, state.*, domain.* or behaviour.* (independent of lens names).</i>
+      </invariants>
+      <configurable>entity types and the domain.* namespace</configurable>
+    </primitive>
+
+    <primitive name="lambda" symbol="λ" binding="declarable">
+      <definition>The trust score an entity holds, from 0.00 to 2.00.</definition>
+      <invariants>
+        <i>1.00 is neutral; new entities start at 1.00.</i>
+        <i>Below 0.60 is quarantine.</i>
+        <i>Computed from observations, never stored as a fixed value.</i>
+        <i>Decays toward neutral (1.00), not toward zero; inactivity means unknown, not distrusted.</i>
+        <i>Scoped per entity and per domain.</i>
+      </invariants>
+      <configurable>per-domain decay constant k, step size β₊, and the domain's time axis (days, scenes, ticks)</configurable>
+    </primitive>
+
+    <primitive name="tier" binding="compiled">
+      <definition>A rung on the ladder of consequence, 1 to 5, mapped to λ thresholds.</definition>
+      <invariants>
+        <i>Higher tiers need higher λ.</i>
+        <i>Tier 0 needs no λ and is the exit from quarantine.</i>
+      </invariants>
+      <configurable>none — only what each tier unlocks is defined by the consumer</configurable>
+    </primitive>
+
+    <primitive name="rule" binding="declarable">
+      <definition>A condition and an action: if declared or classified state matches, behaviour follows.</definition>
+      <invariants>
+        <i>Deterministic: the same state gives the same result.</i>
+        <i>A rule never changes a primitive; it only acts on state.</i>
+      </invariants>
+      <configurable>the rules themselves, their domain namespace, and what counts as a consequence</configurable>
+    </primitive>
+
+    <primitive name="ledger_entry" binding="compiled">
+      <definition>One recorded event in an append-only history.</definition>
+      <actions>MINT, LOG, RESOLVE, RETCON, THREAD_OPEN, THREAD_CLOSE, SEED</actions>
+      <invariants>
+        <i>Append-only. Nothing is edited or deleted.</i>
+        <i>Each entry links to the one before it.</i>
+        <i>RESOLVE and RETCON must carry a reason.</i>
+        <i>A correction is a new entry, never a rewrite.</i>
+      </invariants>
+      <configurable>none</configurable>
+    </primitive>
+
+    <primitive name="thread" binding="declarable">
+      <definition>An open question tracked over time until closed or declared sealed.</definition>
+      <invariants>
+        <i>Records where it was opened.</i>
+        <i>Closes only by an explicit act, never by being dropped.</i>
+      </invariants>
+      <configurable>whether it is OPEN or SEALED</configurable>
+    </primitive>
+
+    <primitive name="ruling" binding="compiled">
+      <definition>A human decision that settles something the system cannot: a contradiction, a fork, a ratification.</definition>
+      <invariants>
+        <i>Only the declared authority can rule.</i>
+        <i>A reader may flag; it may never rule.</i>
+        <i>A ruling is recorded, never implied.</i>
+      </invariants>
+      <configurable>none</configurable>
+    </primitive>
+
+  </declaration>
+
+  <!-- ============================================================ -->
+  <unknowns>
+    <open>Whether RESOLVED should outrank WITNESSED when grading a thread or COUNTER.</open>
+    <open>How λ aggregates across domains (declared out of scope for now).</open>
+    <open>RuleEngine still needs its own governance capsule before consumers formally adopt it.</open>
+    <open>Whether "source" and "entity" should merge into one primitive, since a source can also hold λ.</open>
+  </unknowns>
+
+  <!-- ============================================================ -->
+  <test>
+    A reader given only this capsule can read any Forge Stack consumer capsule and understand
+    every primitive it uses, without a single one being re-explained.
+  </test>
+
+</capsule>

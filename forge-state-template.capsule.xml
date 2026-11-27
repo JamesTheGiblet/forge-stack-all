@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  L6 State — Session Handover Template
+  Written by the AI at the END of every working session. Loaded at the START of the next.
+  Rewritten each time as the current picture. History goes to the changelog, not here.
+-->
+<capsule kind="state" layer="L6" version="template-1.0">
+
+  <identity>
+    <id>forge-state/template-v1</id>
+    <name>Session Handover (template)</name>
+    <about>The shape every L6 state capsule must follow. Copy it, fill it, version it per session.</about>
+    <author>James Gilbert (Giblets Forge)</author>
+    <licence>MSL-1.0</licence>
+  </identity>
+
+  <scope>
+    <covers>Where one piece of work stands at the end of a session.</covers>
+    <does_not_cover>History, rationale already captured in other capsules, or anything not needed to resume.</does_not_cover>
+  </scope>
+
+  <inherits>
+    <capsule>forge-stack/layers-v1</capsule>
+    <capsule>forge-discipline/build-method-v3</capsule>
+  </inherits>
+
+  <authority>
+    <ruled_by>James Gilbert</ruled_by>
+    <may_change>The AI drafts each state capsule; James confirms it before it is treated as current.</may_change>
+  </authority>
+
+  <declaration>
+    <fill_in>
+      <field name="work_id">The L5 work capsule this state belongs to (e.g. scpbot, dust-margin).</field>
+      <field name="state_version">sN, incremented each session. Never overwrite the previous one.</field>
+      <field name="session_date">ISO date.</field>
+      <field name="stage">Which build-method stage the work is in (1–8).</field>
+      <field name="phase_and_task">Current roadmap phase and task, by id.</field>
+      <field name="medium">Medium(s) of the current task.</field>
+      <field name="done_this_session">Bullets. Only what changed.</field>
+      <field name="locked">Decisions James ruled on this session.</field>
+      <field name="pending_rulings">Flags and forks awaiting James, oldest first.</field>
+      <field name="open_holes">Critic holes not yet answered, with grade.</field>
+      <field name="open_unknowns">Unknowns the work touched or created.</field>
+      <field name="tests">Last test run: what passed, what failed, what could not run.</field>
+      <field name="parked">Anything cut or parked by the why-why-why check this session.</field>
+      <field name="next_action">One line: the very next thing to do when work resumes.</field>
+      <field name="spelling_flags_carried">Any ambiguous word James has not yet confirmed (e.g. "C+").</field>
+    </fill_in>
+
+    <rules>
+      <rule>Write it at the end of every session, without being asked.</rule>
+      <rule>Keep it short enough to read in one minute.</rule>
+      <rule>If a field is empty, write "none", never leave it out.</rule>
+      <rule>Never put a guess in it. Unknown means unknown.</rule>
+    </rules>
+  </declaration>
+
+  <unknowns>
+    <open>Whether state capsules live in the project repo, a central store (e.g. scp-substrate), or both.</open>
+  </unknowns>
+
+  <test>A fresh model loads the bundle, the work capsule and the latest state capsule, and names the next action correctly without asking.</test>
+
+</capsule>

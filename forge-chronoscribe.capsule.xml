@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Forge Stack — ChronoSCRIBE
+  Spine stage: Audit. System: ChronoSCRIBE. Artefact: ledger.
+  Signed Chronological Record of Immutable Behavioural Events.
+  COMPILED: this capsule describes ChronoSCRIBE. No capsule may configure it.
+-->
+<capsule kind="state" layer="L3" version="1.0">
+
+  <identity>
+    <id>forge-stack/chronoscribe-v1</id>
+    <name>ChronoSCRIBE</name>
+    <about>Audit stage. The append-only, hash-chained ledger that keeps a record the recorder cannot quietly rewrite.</about>
+    <author>James Gilbert (Giblets Forge)</author>
+    <licence>MSL-1.0</licence>
+  </identity>
+
+  <scope>
+    <covers>What the ledger is, its structure and scopes, entry rules, event types and recovery rules.</covers>
+    <does_not_cover>Storage engine choice, or the meaning of any recorded event.</does_not_cover>
+  </scope>
+
+  <inherits>
+    <capsule>forge-stack/primitives-v1</capsule>
+    <capsule>forge-stack/interpreter-v1</capsule>
+    <capsule>forge-stack/layers-v1</capsule>
+  </inherits>
+
+  <authority>
+    <ruled_by>James Gilbert</ruled_by>
+    <may_change>Author only. Changes are made in code, not by any capsule.</may_change>
+  </authority>
+
+  <declaration>
+
+    <naming>
+      <rule>Never shortened in formal documents.</rule>
+      <rule>Backronym: Signed Chronological Record of Immutable Behavioural Events.</rule>
+    </naming>
+
+    <binding>
+      <rule>ChronoSCRIBE is compiled. A capsule may describe it but can never configure it, because it exists to check what the declaring side should not control.</rule>
+    </binding>
+
+    <adoption>Adopt only if the record must survive the recorder's own incentive to rewrite it.</adoption>
+
+    <structure>
+      <rule>Two tiers: a root ledger and per-consumer ledgers (scoped with ledger.py --scope).</rule>
+      <rule>The root ledger records the constitution only.</rule>
+      <rule>Every consumer ledger begins with event.ledger.anchor.root, cryptographically anchoring it to the root chain's head.</rule>
+      <rule>The author tier has its own consumer scope.</rule>
+    </structure>
+
+    <entries>
+      <rule>Append-only. Nothing is edited or deleted.</rule>
+      <rule>Each entry links to the hash of the one before it.</rule>
+      <rule>Entries pin scp_id plus sha256, never file paths. Moving a file does not break the ledger.</rule>
+      <rule>A capsule with an unresolved placeholder hash (e.g. "COMPUTE-ON-FREEZE") cannot be pinned; append-pins hard-fails.</rule>
+      <rule>A correction is a new entry, never a rewrite.</rule>
+    </entries>
+
+    <event_types note="Examples; consumers add their own under event.*.">
+      <event>event.ledger.anchor.root</event>
+      <event>event.attestation.issued — a signed judgement on a past event (Leighton)</event>
+      <event>event.parameter.restated — a correction to miscalibrated parameters (Leighton)</event>
+      <event>Canon actions: MINT, LOG, RESOLVE, RETCON, THREAD_OPEN, THREAD_CLOSE, SEED. RESOLVE and RETCON carry a reason.</event>
+      <event>Gate verdicts: PASS, RETRY, BLOCK (Keystone Gate)</event>
+    </event_types>
+
+    <recovery>
+      <rule>Unpublished local rows may be discarded. Published rows never can.</rule>
+      <rule>Deleting a ledger because files moved is never needed, since entries pin identity and hash, not paths. (Learned the hard way; recovered from git.)</rule>
+    </recovery>
+
+  </declaration>
+
+  <unknowns>
+    <open>Whether ledger entries are individually signed in every consumer (Stet's roadmap lists full signed-entry compliance as a later step).</open>
+  </unknowns>
+
+  <test>Any edit to a past entry breaks the hash chain, and verification names the first broken entry.</test>
+
+</capsule>

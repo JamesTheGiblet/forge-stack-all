@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Forge Stack — RuleEngine
+  Spine stage: Decide. System: RuleEngine. Artefact: ruleset.
+  Generalised from CCE MK2's rule engine after finding almost none of it was domain-specific.
+-->
+<capsule kind="behaviour" layer="L3" version="1.0">
+
+  <identity>
+    <id>forge-stack/ruleengine-v1</id>
+    <name>RuleEngine</name>
+    <about>Decide stage. Deterministic rules that turn declared and classified state into behaviour, with a safe path for changing the rules.</about>
+    <author>James Gilbert (Giblets Forge)</author>
+    <licence>MSL-1.0</licence>
+  </identity>
+
+  <scope>
+    <covers>Rulesets, what a consumer supplies, the candidate pipeline, demotion and automated proposals.</covers>
+    <does_not_cover>What a rule is (primitives), trust maths (Leighton), or seals (HAL).</does_not_cover>
+  </scope>
+
+  <inherits>
+    <capsule>forge-stack/primitives-v1</capsule>
+    <capsule>forge-stack/interpreter-v1</capsule>
+    <capsule>forge-stack/layers-v1</capsule>
+    <capsule>forge-discipline/leighton-weight-v1</capsule>
+  </inherits>
+
+  <authority>
+    <ruled_by>James Gilbert</ruled_by>
+    <may_change>Author only, by a new version.</may_change>
+  </authority>
+
+  <declaration>
+
+    <adoption>Adopt only if behaviour is conditional on declared or classified state.</adoption>
+
+    <principles>
+      <principle id="DETERMINISTIC">Same state in, same decision out. No LLM decides; rules do.</principle>
+      <principle id="RULES-NOT-PRIMITIVES">A rule acts on state. It never changes a primitive or another capsule.</principle>
+      <principle id="RULESET-IS-A-CAPSULE">A ruleset is declared as a capsule, so it is versioned, inheritable and auditable like any other.</principle>
+    </principles>
+
+    <consumer_supplies note="The only three domain-specific things.">
+      <item>A domain.* cube namespace.</item>
+      <item>Classifier rules for that namespace.</item>
+      <item>What "consequence" and "threshold" mean in the domain, for HAL gating.</item>
+    </consumer_supplies>
+
+    <stack_supplies>
+      <item>The ruleset capsule schema.</item>
+      <item>The candidate pipeline: shadow-run → λ → HAL.</item>
+      <item>Demotion.</item>
+      <item>Bounded-mutation automated proposals.</item>
+    </stack_supplies>
+
+    <candidate_pipeline>
+      <step order="1" name="Shadow-run">A new or changed rule runs alongside the live ruleset without acting. Its decisions are recorded.</step>
+      <step order="2" name="Trust">Shadow outcomes are observations for the rule's λ in its domain.</step>
+      <step order="3" name="Promote">A rule goes live only through a HAL seal at the tier the domain sets.</step>
+    </candidate_pipeline>
+
+    <demotion>A live rule whose λ falls below its tier is demoted, not deleted. Demotion is recorded.</demotion>
+
+    <automated_proposals>
+      <rule>The engine may propose rule changes, but only within declared mutation bounds.</rule>
+      <rule>A proposal is a candidate. It enters the shadow-run like any other and never goes live on its own.</rule>
+    </automated_proposals>
+
+  </declaration>
+
+  <unknowns>
+    <open>RuleEngine still needs its own governance capsule before consumers (CobbleWright, LifeForge) formally adopt it. This capsule is the intent for it, not yet the signed sc.</open>
+    <open>How JIG (canon's deterministic rule-engine substrate) relates to RuleEngine: the same thing, an implementation, or a sibling.</open>
+    <open>The exact mutation bounds for automated proposals.</open>
+  </unknowns>
+
+  <test>A rule proposed by the engine shadow-runs, earns λ, and goes live only after a HAL seal; a rule that degrades is demoted and the record shows why.</test>
+
+</capsule>

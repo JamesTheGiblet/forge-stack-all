@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Forge Theory
+  The decay law beneath the stack. Owned here; applied by Leighton and the Prediction investigation.
+-->
+<capsule kind="state" layer="L3" version="1.0">
+
+  <identity>
+    <id>forge-stack/forge-theory-v1</id>
+    <name>Forge Theory</name>
+    <about>James's exponential-decay modelling framework: one law for wear, failure, risk and depletion across unrelated domains.</about>
+    <author>James Gilbert (Giblets Forge)</author>
+    <licence>MSL-1.0</licence>
+  </identity>
+
+  <scope>
+    <covers>The decay law, its parameters, its variants, and how other parts of the stack use it.</covers>
+    <does_not_cover>Calibrated values for any specific domain.</does_not_cover>
+  </scope>
+
+  <inherits>
+    <capsule>forge-stack/primitives-v1</capsule>
+    <capsule>forge-stack/interpreter-v1</capsule>
+    <capsule>forge-stack/layers-v1</capsule>
+  </inherits>
+
+  <authority>
+    <ruled_by>James Gilbert</ruled_by>
+    <may_change>Author only, by a new version.</may_change>
+  </authority>
+
+  <declaration>
+
+    <law>
+      <formula>N(t) = N₀ × e^(−k·t)</formula>
+      <term name="N₀">Starting quantity.</term>
+      <term name="k">Decay constant. Always per domain, never shared, and never called λ.</term>
+      <term name="t">Time on the domain's own axis (days, cycles, scenes, ticks).</term>
+    </law>
+
+    <variants>
+      <variant name="Neutral attractor">
+        Used by the Leighton Weight Engine: λ(t) = 1.00 + (λ₀ − 1.00) × e^(−k·t).
+        Decays toward a neutral point rather than toward zero.
+      </variant>
+    </variants>
+
+    <ownership>
+      <rule>Forge Theory owns the decay law. Other capsules apply it; none redefine it.</rule>
+      <rule>Every application must declare its own k and time axis.</rule>
+    </ownership>
+
+    <investigation name="Prediction">
+      <question>Can one decay law explain wear, failure, risk and depletion across unrelated domains?</question>
+      <applications>ToothForge, DopeForge, TrialForge, ServoForge, TyreForge, CarbonForge, ThermoForge, RevoPredict, BatteryForge, Lead Leakage Forge. Also used in BlockForge.</applications>
+    </investigation>
+
+  </declaration>
+
+  <unknowns>
+    <open>Which applications have calibrated k against real data, and which still use guessed values.</open>
+    <open>Whether other variants (e.g. decay with a floor) are in use beyond the neutral attractor.</open>
+  </unknowns>
+
+  <test>Given N₀, k and t for any domain, two readers compute the same N(t), and neither uses another domain's k.</test>
+
+</capsule>

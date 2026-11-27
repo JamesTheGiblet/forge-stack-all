@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Forge Stack — Leighton Weight Engine
+  Layer L3 (Discipline). A behaviour capsule.
+  How trust (λ) is earned, lost, decays and gates action, for any entity in any domain.
+  Configures the λ primitive. Never redefines it.
+-->
+<capsule kind="behaviour" layer="L3" version="1.0">
+
+  <!-- ============================================================ -->
+  <identity>
+    <id>forge-discipline/leighton-weight-v1</id>
+    <name>Leighton Weight Engine</name>
+    <about>The Trust-score stage of the Forge Stack: how λ is computed from observations, how it decays, how disputes resolve, and how it gates action.</about>
+    <author>James Gilbert (Giblets Forge)</author>
+    <licence>MSL-1.0</licence>
+  </identity>
+
+  <scope>
+    <covers>The Leighton Loop, decay, the update rule, attestations and disputes, evidence mass, tier gating, parameters and their versioning.</covers>
+    <does_not_cover>What λ is (see primitives), how a seal is issued (HAL, compiled), or how events are stored (ChronoSCRIBE, compiled).</does_not_cover>
+  </scope>
+
+  <inherits>
+    <capsule>forge-stack/primitives-v1</capsule>
+    <capsule>forge-stack/interpreter-v1</capsule>
+    <capsule>forge-stack/layers-v1</capsule>
+    <capsule>giblets-forge/authority-james-v1</capsule>
+  </inherits>
+
+  <authority>
+    <ruled_by>James Gilbert</ruled_by>
+    <may_change>Author only, by a new version. Parameter changes follow the forward-only rule below.</may_change>
+  </authority>
+
+  <!-- ============================================================ -->
+  <declaration>
+
+    <!-- ========== TERMS ========== -->
+    <terms>
+      <term name="Leighton Weight (λ)">The trust score an entity holds, 0.00–2.00. Defined in primitives-v1.</term>
+      <term name="Leighton Weight Engine">This stage of the spine. The name stays with the function, not with any one implementation.</term>
+      <term name="k">The decay constant. Always per domain. Never called λ.</term>
+      <term name="Leighton Loop">Score → observe outcomes → update. Repeated for the life of the entity.</term>
+      <term name="Forge Theory">Owns the underlying decay law N(t) = N₀ × e^(−kt). The engine applies it around a neutral point.</term>
+    </terms>
+
+    <!-- ========== CORE PRINCIPLES ========== -->
+    <principles>
+      <principle id="COMPUTED">λ is computed on the fly from an observation stream. It is never stored as a fixed value.</principle>
+      <principle id="NEUTRAL-START">New entities start at 1.00 (neutral). Starting at 0 would quarantine them before they could earn trust.</principle>
+      <principle id="NEUTRAL-ATTRACTOR">Decay pulls λ toward 1.00, not toward 0. Inactivity means "unknown", not "distrusted".</principle>
+      <principle id="SCOPED">λ is held per (entity, domain). Trust in one domain says nothing about another.</principle>
+      <principle id="PROVENANCE-IS-SEPARATE">Signed or unsigned is binary provenance. It is not λ. Capsules carry provenance; entities hold λ.</principle>
+      <principle id="ACT-VS-OBSERVE">Acting and observing are separate privileges. HAL may refuse to act on a quarantined entity while its testimony is still accepted, weakly.</principle>
+    </principles>
+
+    <!-- ========== DECAY ========== -->
+    <decay>
+      <formula>λ(t) = 1.00 + (λ₀ − 1.00) × e^(−k·t)</formula>
+      <rule id="PER-DOMAIN-K">k is calibrated per domain. There is no default; a score cannot be computed without one.</rule>
+      <rule id="ASYMMETRIC">Decay is asymmetric: below-neutral λ rises toward 1.00 more slowly than above-neutral λ falls toward it. Bad history fades slower than good reputation.</rule>
+      <rule id="TIME-AXIS">Each domain declares its time axis: days for live systems, scene count for fiction, ticks for simulations.</rule>
+    </decay>
+
+    <!-- ========== UPDATE RULE ========== -->
+    <update>
+      <shape>λ-weighted, fraction-of-remaining-distance increment. Steps shrink as λ approaches a bound, so λ never overshoots 0.00 or 2.00.</shape>
+      <positive>λ ← λ + w · β₊ · (2.00 − λ)</positive>
+      <negative>λ ← λ − w · β₋ · (λ − 0.00)</negative>
+      <asymmetry>β₋ = ρ × β₊. Losing trust is faster than earning it. ρ is one stack-wide constant; β₊ is per domain.</asymmetry>
+      <attester_weight>w scales with the attester's λ across the whole range. Quarantined attesters (&lt; 0.60) still count, just weakly; they are never zeroed.</attester_weight>
+      <fold_order>For each event in order: decay from the last event time to this one, then apply the update.</fold_order>
+      <note>ρ's effective strength depends on where λ currently sits. This is accepted and documented, not hidden.</note>
+    </update>
+
+    <!-- ========== ATTESTATIONS AND DISPUTES ========== -->
+    <attestations>
+      <definition>An attestation is a signed judgement on a past event, linked to it. It is the "observe outcomes" arrow of the Leighton Loop.</definition>
+      <rule id="DISPUTE">A disputed attestation is answered by a counter-attestation.</rule>
+      <rule id="SNAPSHOT-BEFORE">Disputes are weighed using each attester's λ as it stood strictly before the attestation. Winning a dispute can never inflate the λ used to win it.</rule>
+      <rule id="LOSER-PAYS">Losing a dispute costs the loser λ.</rule>
+      <rule id="DEDUPE">Duplicate attestations on the same event by the same attester count once.</rule>
+      <rule id="RATE-LIMIT">Attestations per attester are rate-limited.</rule>
+      <rule id="DEPTH-1">Attestations may judge events, and counter-attestations may judge attestations. No deeper chains.</rule>
+    </attestations>
+
+    <!-- ========== EVIDENCE MASS ========== -->
+    <evidence_mass>
+      <definition>n: how much evidence stands behind a λ value. Carried alongside λ and decays at the same k.</definition>
+      <rule>A high λ with little evidence is not trusted like a high λ with much evidence.</rule>
+      <rule>n gates HAL tiers alongside λ.</rule>
+      <rule>n resists Sybil attacks: many fresh entities vouching for each other carry little mass.</rule>
+    </evidence_mass>
+
+    <!-- ========== TIERS ========== -->
+    <tiers>
+      <rule>Tiers 1–5 require rising λ (and evidence mass). Below 0.60 is quarantine.</rule>
+      <rule>Tier 0 actions need no λ. They are how a quarantined entity earns its way back.</rule>
+      <rule>What each tier unlocks is defined by the consumer. The engine only provides the ladder.</rule>
+      <rule>HAL refuses to seal if the authoriser's verified λ is too low for the requested tier. λ is never typed in by hand.</rule>
+    </tiers>
+
+    <!-- ========== PARAMETERS ========== -->
+    <parameters>
+      <param name="ρ" scope="stack-wide" initial="2.0">Negative-to-positive step ratio.</param>
+      <param name="σ" scope="stack-wide" initial="3.0">Stated initial value. Its exact role is defined in docs/leighton.md and is not restated here.</param>
+      <param name="β₊" scope="per domain" initial="0.10">Positive step size.</param>
+      <param name="k" scope="per domain" initial="none">Decay constant. Must be calibrated; no default.</param>
+      <rule id="POLICY">Initial values are policy choices, not derived. They are expected to change.</rule>
+      <rule id="FORWARD-ONLY">Parameter changes are never retroactive. Each parameter version has an effective-from time; the scorer resolves parameters per event date. Historical λ stays reproducible.</rule>
+      <rule id="RESTATE">A miscalibration is corrected by a parameter-restated event, never by editing history.</rule>
+      <rule id="ENCODING">Fractional values in capsules are written as normalised decimal strings with fixed places (e.g. "0.60", never "0.6"), so a malformed value fails loudly.</rule>
+    </parameters>
+
+    <!-- ========== SCORE FILES ========== -->
+    <score_files>
+      <rule>A score is published as a signed snapshot with an as-of time, the parameter epochs used, and a time-to-live.</rule>
+      <rule>A consumer must refuse an expired snapshot rather than act on stale trust.</rule>
+    </score_files>
+
+    <!-- ========== LIGHTWEIGHT MODE ========== -->
+    <lightweight_mode note="For domains where k cannot be calibrated yet (e.g. Stet in fiction).">
+      <rule>Use plain counts of resolved claims (true vs false) instead of the decay formula.</rule>
+      <rule>Show INSUFFICIENT DATA below a minimum number of resolved claims.</rule>
+      <rule>Label any thresholds used as provisional guesses, not calibrated λ.</rule>
+    </lightweight_mode>
+
+    <!-- ========== HOW OTHER CAPSULES USE IT ========== -->
+    <adoption>
+      <rule>Adopt this stage only if the domain's entities genuinely need a decaying reputation. It is optional per consumer.</rule>
+      <rule>A domain capsule adopting it must declare: its entities, its time axis, its k, its β₊, and what each tier unlocks.</rule>
+      <rule>Combining several λ values into one (the planned reasoning layer) uses the geometric mean. Cross-domain aggregation is out of scope.</rule>
+    </adoption>
+
+  </declaration>
+
+  <!-- ============================================================ -->
+  <unknowns>
+    <open>The exact role of σ, and the exact function that turns an attester's λ into the weight w (both in docs/leighton.md, not restated here).</open>
+    <open>The minimum evidence mass n required for each tier.</open>
+    <open>How λ aggregates across domains (declared out of scope).</open>
+    <open>Proposal, not ruled: score the AI models in the build method (Generator, Critic) with λ per domain, so a Critic's track record of real holes versus false alarms is visible.</open>
+  </unknowns>
+
+  <test>
+    Given an entity's event history, a domain's k and β₊, and the stack ρ, two readers compute the same λ
+    for any date, and both refuse the same HAL tier.
+  </test>
+
+</capsule>

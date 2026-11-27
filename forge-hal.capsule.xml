@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Forge Stack — HAL (Human Accountability Layer)
+  Spine stage: Act. System: HAL. Artefact: seal.
+  Named in homage to HAL 9000. Homage, not aspiration.
+  COMPILED: this capsule describes HAL. No capsule may configure it.
+-->
+<capsule kind="state" layer="L3" version="1.0">
+
+  <identity>
+    <id>forge-stack/hal-v1</id>
+    <name>HAL — Human Accountability Layer</name>
+    <about>Act stage. Where a consequence needs a human's authorisation, not just a threshold.</about>
+    <author>James Gilbert (Giblets Forge)</author>
+    <licence>MSL-1.0</licence>
+  </identity>
+
+  <scope>
+    <covers>Roles, tiers, sealing rules, verification of the authoriser, and single-operator honesty.</covers>
+    <does_not_cover>What each tier unlocks in a domain (the consumer sets that), or trust maths (Leighton).</does_not_cover>
+  </scope>
+
+  <inherits>
+    <capsule>forge-stack/primitives-v1</capsule>
+    <capsule>forge-stack/interpreter-v1</capsule>
+    <capsule>forge-stack/layers-v1</capsule>
+    <capsule>forge-discipline/leighton-weight-v1</capsule>
+  </inherits>
+
+  <authority>
+    <ruled_by>James Gilbert</ruled_by>
+    <may_change>Author only. Changes are made in code, not by any capsule.</may_change>
+  </authority>
+
+  <declaration>
+
+    <binding>
+      <rule>HAL is compiled, including its tier-to-consequence mapping. A capsule may describe it but can never configure it.</rule>
+    </binding>
+
+    <adoption>Adopt only if a consequence needs human, not threshold, authorisation.</adoption>
+
+    <roles>
+      <role name="Fact Validator">Confirms that what is being acted on is true.</role>
+      <role name="Consequence Authoriser">Approves the action and owns its consequence.</role>
+    </roles>
+
+    <tiers>
+      <rule>Tiers 1–5 map to λ thresholds. Below 0.60 is quarantine.</rule>
+      <rule>Tier 0 needs no λ and is the evidence-based exit from quarantine.</rule>
+      <rule>The stack provides the ladder. Each consumer defines what each tier unlocks.</rule>
+      <rule>Evidence mass n gates tiers alongside λ.</rule>
+    </tiers>
+
+    <sealing>
+      <rule>hal.py seal requires a verified authoriser score file. λ is never typed in by hand.</rule>
+      <rule>The score file must be in date (TTL checked). A stale score is refused.</rule>
+      <rule>HAL refuses to seal if the authoriser's λ is too low for the requested tier.</rule>
+      <rule>Every seal is recorded in ChronoSCRIBE.</rule>
+    </sealing>
+
+    <single_operator_honesty>
+      <rule>Every seal carries a separation field: "none" when the authoriser's score was signed by the same key as the seal, "verified" when a distinct identity issued it.</rule>
+      <rule>While one identity signs everything, a seal records deliberation and intent, not enforced separation. This is stated openly, never hidden.</rule>
+    </single_operator_honesty>
+
+    <out_of_scope>
+      <item>AXIOM. Its original "architecturally incapable of hallucination" claim was formally withdrawn in favour of traceability. Out of scope, not superseded.</item>
+    </out_of_scope>
+
+  </declaration>
+
+  <unknowns>
+    <open>When a second, independent identity exists so separation can be "verified" rather than "none".</open>
+  </unknowns>
+
+  <test>Request a tier-3 seal with an authoriser whose verified λ only reaches tier 2. HAL refuses, records the refusal, and marks separation honestly.</test>
+
+</capsule>

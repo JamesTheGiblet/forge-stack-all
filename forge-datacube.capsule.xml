@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Forge Stack — DataCube
+  Spine stage 2: Classify. System: DataCube. Artefact: cube.
+  How claims about an entity are sorted, related, graded and kept.
+-->
+<capsule kind="behaviour" layer="L3" version="1.0">
+
+  <identity>
+    <id>forge-stack/datacube-v1</id>
+    <name>DataCube</name>
+    <about>Classify stage. How claims are held in cubes, sorted into lenses, related to each other and graded for integrity.</about>
+    <author>James Gilbert (Giblets Forge)</author>
+    <licence>MSL-1.0</licence>
+  </identity>
+
+  <scope>
+    <covers>Cubes, claims, lens assignment, the ingress rule, contradiction, integrity, faces and completeness, ingest.</covers>
+    <does_not_cover>Trust scoring (Leighton), history (ChronoSCRIBE), or what each lens means (primitives).</does_not_cover>
+  </scope>
+
+  <inherits>
+    <capsule>forge-stack/primitives-v1</capsule>
+    <capsule>forge-stack/interpreter-v1</capsule>
+    <capsule>forge-stack/layers-v1</capsule>
+  </inherits>
+
+  <authority>
+    <ruled_by>James Gilbert</ruled_by>
+    <may_change>Author only, by a new version.</may_change>
+  </authority>
+
+  <declaration>
+
+    <terminology>
+      <term name="DataCube">The system. Camel case.</term>
+      <term name="cube">The artefact.</term>
+      <term name="store">Where DataCube keeps cubes. The word "ledger" is reserved for ChronoSCRIBE.</term>
+    </terminology>
+
+    <adoption>Adopt only if the domain has genuinely contested claims. A consumer may use a subset of lenses.</adoption>
+
+    <cubes>
+      <rule>One entity per cube, with a stable id that never changes once minted.</rule>
+      <rule>Namespaced as event.*, state.*, domain.* or behaviour.* (independent of lens names).</rule>
+      <rule>Bulk ingest lands one cube per record or row, in the UNKNOWN lens, with nothing yet filled.</rule>
+    </cubes>
+
+    <claims>
+      <rule>Each claim has text, a source, a lens and a status: ACTIVE, CANON or RETCONNED.</rule>
+      <rule>claim_id is content-addressed: sha256(cube_id + text + source + timestamp).</rule>
+      <rule>A claim may carry contradicts: claim_id. Contradiction is a relation between claims, which gives a contradiction graph for free.</rule>
+      <rule>Optional fields a consumer may adopt: STAKE (CORE, MAJOR, SUPPORTING, ATMOSPHERIC, COLOR).</rule>
+    </claims>
+
+    <ingress_rule priority="highest">
+      Any claim attributed to a speaker, witness or document defaults to OPINION, with counterevidence open.
+      FACT is reserved for an authoritative source's own assertion or independent corroboration.
+      Agreement between two unverified sources never promotes a claim. No exceptions for dramatic or urgent moments.
+    </ingress_rule>
+
+    <counter_state>
+      <rule>Counterevidence state is derived, never declared: EMPTY, STUB, WITNESSED or RESOLVED.</rule>
+      <rule>A named source still routes to OPINION, but can fill counterevidence coverage through a contradicts link.</rule>
+    </counter_state>
+
+    <integrity>
+      <rule>Integrity is computed from lens coverage. It is never writer-declared; that would defeat the tool's purpose.</rule>
+      <rule>EMPTY or STUB counterevidence caps integrity at COHERENT.</rule>
+      <rule>WITNESSED and RESOLVED are equally eligible for the top grade (CRYSTALLINE): a deliberate mystery scores the same as a tidied thread.</rule>
+      <rule>The number of open UNKNOWN threads does not move integrity in either direction.</rule>
+    </integrity>
+
+    <faces note="From the Keystone Gate reframe.">
+      <rule>A cube has six faces: five lens faces worth 16% each, plus final human validation worth 20%.</rule>
+      <rule>A cube's job is to fill its own faces. It broadcasts what it needs; neighbours know only ids and query the ledger for detail.</rule>
+      <rule>Completeness gates trust: only a fully validated cube is eligible for Leighton attestation.</rule>
+    </faces>
+
+  </declaration>
+
+  <unknowns>
+    <open>Lens count. primitives-v1 says six fixed lenses; the-forge Day 1 build corrected to five lenses plus the contradicts relation, since COUNTER is not a true bin. The faces model above assumes five. Needs a ruling (and primitives-v2 if five wins).</open>
+    <open>Whether RESOLVED should outrank WITNESSED (argued no for fiction).</open>
+    <open>Whether the integrity grade names collide with the stack's percentage bands.</open>
+  </unknowns>
+
+  <test>Two readers ingest the same scene or record and produce the same cubes, lens assignments, contradicts links and integrity grades.</test>
+
+</capsule>

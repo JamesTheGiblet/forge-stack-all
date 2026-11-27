@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<capsule kind="state" layer="L1" version="1.0">
+
+  <identity>
+    <id>forge-stack/layers-v1</id>
+    <name>Forge Stack Layer Model</name>
+    <about>How capsules stack, so meaning can go deep without being lost or drifting.</about>
+    <author>James Gilbert (Giblets Forge)</author>
+    <licence>MSL-1.0</licence>
+  </identity>
+
+  <scope>
+    <covers>The seven layers, what belongs in each, and the rules for moving between them.</covers>
+    <does_not_cover>The content of any particular layer.</does_not_cover>
+  </scope>
+
+  <inherits>forge-stack/primitives-v1</inherits>
+
+  <authority>
+    <ruled_by>James Gilbert</ruled_by>
+    <may_change>Author only, by a new version.</may_change>
+  </authority>
+
+  <declaration>
+    <layers>
+      <layer id="L0" name="Intent" change_rate="never">What a capsule is and why it exists.</layer>
+      <layer id="L1" name="Primitives" change_rate="almost never">The shared vocabulary, and this layer model.</layer>
+      <layer id="L2" name="Interpreter and Authority" change_rate="rarely">How to read capsules, and who the human authority is and how to work with them.</layer>
+      <layer id="L3" name="Disciplines" change_rate="occasionally">Reusable methods that work across domains (build method, ingress rule, ratify loop).</layer>
+      <layer id="L4" name="Domain" change_rate="sometimes">Rules for one kind of work: fiction, trading, robotics, games.</layer>
+      <layer id="L5" name="Work" change_rate="often">One specific project: a story, a bot, a system.</layer>
+      <layer id="L6" name="State" change_rate="every session">Where the work is right now: the handover.</layer>
+    </layers>
+
+    <rules>
+      <rule id="POINT-DOWN">A capsule may only inherit from layers below it. Never sideways or upward.</rule>
+      <rule id="NARROW-ONLY">Each layer may restrict what it inherits, never widen it.</rule>
+      <rule id="ADD-ONLY-WHAT-IS-NEW">A capsule declares only what its own layer adds. Nothing is copied from below.</rule>
+      <rule id="ONE-HOME">Every rule lives in exactly one capsule, so its origin can always be traced.</rule>
+      <rule id="HEADER-BODY">Every capsule opens with identity, scope and unknowns. A reader may load all headers but only the bodies the task needs.</rule>
+      <rule id="STATE-CLOSES-SESSION">Every working session ends by writing a new L6 state capsule. The next session loads L0–L5 plus the latest L6.</rule>
+      <rule id="COMPACT-STATE">L6 is rewritten as the current picture each session. History belongs in the changelog or ledger, not in the context.</rule>
+      <rule id="DEPTH-CAP">If something seems to need a layer below L6 or between existing layers, it is two capsules sharing one name. Split it.</rule>
+      <rule id="SMALL-CORE">L0–L2 stay small and firm. Depth belongs in L4–L6.</rule>
+    </rules>
+  </declaration>
+
+  <unknowns>
+    <open>Whether a Work capsule (L5) can ever belong to two Domains (L4), e.g. a robot that is also a game.</open>
+  </unknowns>
+
+  <test>Given any capsule, a reader can name its layer, list what it inherits, and say what it adds.</test>
+
+</capsule>

@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Forge Stack — Build Method
+  Layer L3 (Discipline). A behaviour capsule.
+  How an idea becomes a locked concept, a validated roadmap, and a versioned, tested build,
+  in any medium: code, 3D models, prints, robotics, art and design.
+  v2 supersedes v1 (archived at archive/forge-build-method-v1.capsule.xml).
+-->
+<capsule kind="behaviour" layer="L3" version="2.0">
+
+  <!-- ============================================================ -->
+  <identity>
+    <id>forge-discipline/build-method-v2</id>
+    <supersedes>forge-discipline/build-method-v1</supersedes>
+    <name>Forge Build Method</name>
+    <about>The full path from idea to a shipped, versioned build, using two or more AI models and one human authority, across any medium.</about>
+    <author>James Gilbert (Giblets Forge)</author>
+    <licence>MSL-1.0</licence>
+  </identity>
+
+  <scope>
+    <covers>Ideation, adversarial review, roadmap, validation, medium-aware build loop, versioning, archiving and changelog.</covers>
+    <does_not_cover>Domain content, specific language or tool choices, or what any primitive means.</does_not_cover>
+  </scope>
+
+  <inherits>
+    <capsule>forge-stack/primitives-v1</capsule>
+    <capsule>forge-stack/interpreter-v1</capsule>
+  </inherits>
+
+  <authority>
+    <ruled_by>James Gilbert</ruled_by>
+    <may_change>Author only, by a new version of this capsule.</may_change>
+  </authority>
+
+  <!-- ============================================================ -->
+  <declaration>
+
+    <roles>
+      <role name="Generator">An AI model that researches and writes. Produces the README, roadmap drafts and fixes.</role>
+      <role name="Critic">A second, different AI model that pokes holes. Never the same model or session as the Generator.</role>
+      <role name="Authority">James. The only role that rules, validates, locks or approves a version.</role>
+      <role name="Builder">The tools a task is made with. Set per medium (see mediums).</role>
+      <rule>AI roles flag and propose. Only the Authority rules.</rule>
+    </roles>
+
+    <!-- ========== STAGE 1 ========== -->
+    <stage order="1" name="Ideate">
+      <step>Authority states the idea.</step>
+      <step>Generator researches it and writes a README: purpose, scope, how it works, what it is not, mediums involved, and unknowns.</step>
+      <output>README draft v0.x</output>
+    </stage>
+
+    <!-- ========== STAGE 2 ========== -->
+    <stage order="2" name="Challenge">
+      <step>Critic reviews the README and lists holes: gaps, contradictions, risks, false assumptions, cheaper alternatives, physical or safety risks.</step>
+      <step>Each hole is graded CRITICAL, MAJOR or MINOR.</step>
+      <step>Generator answers each hole: fixed, rejected with a reason, or moved to unknowns.</step>
+      <step>Repeat until the exit condition is met.</step>
+      <exit_condition>One full Critic round raises no new CRITICAL or MAJOR holes.</exit_condition>
+      <guard>If three rounds pass without meeting the exit condition, stop and bring it to the Authority. The concept may not be viable.</guard>
+    </stage>
+
+    <!-- ========== STAGE 3 ========== -->
+    <stage order="3" name="Viability gate">
+      <step>Authority reads the final README and the hole log.</step>
+      <ruling>VIABLE (go to roadmap), REWORK (back to Stage 2), or PARK (document and shelve).</ruling>
+      <note>Parking is a valid outcome. A parked idea is documented in full and kept, never deleted.</note>
+    </stage>
+
+    <!-- ========== STAGE 4 ========== -->
+    <stage order="4" name="Roadmap">
+      <step>Generator converts the README into phases.</step>
+      <step>Each phase is broken into tasks.</step>
+      <step>Each task declares its medium (or chain of mediums), a spec, its test, and a clear done condition.</step>
+      <step>Each phase has its own exit test proving the phase works as a whole.</step>
+      <output>Roadmap draft</output>
+    </stage>
+
+    <!-- ========== STAGE 5 ========== -->
+    <stage order="5" name="Validate and lock">
+      <step>Authority validates the roadmap: order, scope, mediums, tests, done conditions.</step>
+      <step>Critic confirms: checks for missing tasks, untestable tasks, hidden dependencies and missing safety checks.</step>
+      <step>Generator fixes everything raised.</step>
+      <step>Authority locks the roadmap.</step>
+      <rule>A locked roadmap is never edited. Changes become a new roadmap version with a changelog entry.</rule>
+      <output>Locked roadmap vN</output>
+    </stage>
+
+    <!-- ========== STAGE 6 ========== -->
+    <stage order="6" name="Build">
+      <task_loop note="Run for every task, in roadmap order. Each step is interpreted by the task's medium.">
+        <step order="1" name="Spec">Restate the task's spec before starting.</step>
+        <step order="2" name="Test first">Define the check before making the thing. For code, write the test and see it fail.</step>
+        <step order="3" name="Build">Make it to the spec, in the medium's Builder.</step>
+        <step order="4" name="Test">Run the medium's check. It should now pass.</step>
+        <step order="5" name="Validate">Authority confirms it does what the spec meant, not just what the check measures.</step>
+      </task_loop>
+
+      <mediums note="Add a medium only when a real project needs it.">
+
+        <medium id="code">
+          <builder>VS Code, Termux</builder>
+          <languages>Python, Go, Rust, C/C++, Java, CSS and others as needed</languages>
+          <test_first>Write a failing unit or integration test.</test_first>
+          <test>Tests pass. Linting and type checks pass where the language has them.</test>
+          <validate>Authority runs it and confirms behaviour matches intent.</validate>
+          <archive>Source, tests, lockfiles and build config.</archive>
+        </medium>
+
+        <medium id="model">
+          <builder>Blender</builder>
+          <test_first>State target dimensions, tolerances, wall thickness and fit clearances.</test_first>
+          <test>Measurements match the spec. Mesh is manifold. Slicer preview shows it is printable.</test>
+          <validate>Authority reviews the model visually and against any mating parts.</validate>
+          <archive>.blend source, exported STL/3MF, reference images.</archive>
+        </medium>
+
+        <medium id="print">
+          <builder>Slicer and 3D printer</builder>
+          <test_first>Define the pass criteria: fit, strength, surface finish, print time, material.</test_first>
+          <test>Test print or calibration piece meets the criteria before the full print.</test>
+          <validate>Authority handles the part: fit check, load check, finish check.</validate>
+          <archive>Slicer profile, gcode, printer and material notes, photos of the result.</archive>
+        </medium>
+
+        <medium id="robotics">
+          <builder>Bench: microcontroller, wiring, power, servos, sensors, firmware tools</builder>
+          <test_first>Define safety limits and the expected behaviour of each component before power-on.</test_first>
+          <test>
+            Bring up one component at a time: power rails first, then a single actuator or sensor, then the full system.
+            Safety limits (current, voltage, travel, temperature) hold throughout.
+          </test>
+          <validate>Authority observes the physical behaviour and confirms it is safe and correct.</validate>
+          <archive>Wiring diagram, pin map, firmware version, power budget, photos or video of the test.</archive>
+          <rule>Never power the full system before every component has passed on its own.</rule>
+        </medium>
+
+        <medium id="art">
+          <builder>Paint, pencil, digital tools</builder>
+          <test_first>Sketch, reference board or colour study.</test_first>
+          <test>The study shows the composition, palette or form works.</test>
+          <validate>Authority judges the finished piece against the intent. This check is the Authority's alone.</validate>
+          <archive>Sketches, studies, photos of each stage, the final piece.</archive>
+        </medium>
+
+        <medium id="design">
+          <builder>Web, UI and visual design tools (HTML/CSS, design apps)</builder>
+          <test_first>Wireframe or mockup with the key states named.</test_first>
+          <test>Renders correctly on target screens; every named state exists.</test>
+          <validate>Authority reviews it on a real device.</validate>
+          <archive>Source files, exports, screenshots of each state.</archive>
+        </medium>
+
+      </mediums>
+
+      <chaining>
+        <rule>A task may chain mediums in order (e.g. model → print → robotics → code for a robot part).</rule>
+        <rule>Each medium in the chain runs its own Test first, Test and Validate before the next one starts.</rule>
+        <rule>A failure in a later medium can send the task back to an earlier one. This is recorded, not hidden.</rule>
+      </chaining>
+
+      <rules>
+        <rule>A task is not done until every medium in it passes Validate.</rule>
+        <rule>A phase is not done until its phase exit test passes.</rule>
+        <rule>Checks must fail loudly. A check that cannot run is a failure, never a skip.</rule>
+      </rules>
+    </stage>
+
+    <!-- ========== STAGE 7 ========== -->
+    <stage order="7" name="Version and archive">
+      <rule id="NEVER-OVERWRITE">Never overwrite a working version, in any medium. Every change is a new version.</rule>
+      <rule id="MINOR">Task-level changes bump the minor version (v1.2 → v1.3).</rule>
+      <rule id="MAJOR">A whole version up (v1 → v2) happens when a phase completes or the design changes.</rule>
+      <rule id="ARCHIVE">On a whole version up, archive the previous version intact, with everything its medium says to archive.</rule>
+      <rule id="CONSOLIDATE">
+        For code: remove dead code and duplication only. Behaviour must not change; tests must pass unchanged.
+        For physical and visual work: consolidate means tidying files and notes, never altering the archived originals.
+      </rule>
+    </stage>
+
+    <!-- ========== STAGE 8 ========== -->
+    <stage order="8" name="Changelog">
+      <format>
+        <rule>Latest entry at the top.</rule>
+        <rule>Each entry has a version, a date, the mediums touched and three sections.</rule>
+        <section name="Good">What worked or was achieved.</section>
+        <section name="Bad">What went wrong or was weak.</section>
+        <section name="Ugly">Hacks, debt, known risks, failed prints, burnt parts, and anything embarrassing but true.</section>
+        <ratings>Confidence, Risk and Severity on a 0–10 scale (not 0.00–2.00, to avoid clashing with λ).</ratings>
+      </format>
+      <rule>Entries are never edited or deleted. Mistakes are fixed by a new correction entry.</rule>
+    </stage>
+
+  </declaration>
+
+  <!-- ============================================================ -->
+  <unknowns>
+    <open>How different the Critic must be from the Generator: a different model family, or just a fresh session?</open>
+    <open>Whether a CRITICAL hole found during Build sends the project back to Stage 2 or becomes a new roadmap version.</open>
+    <open>Where the hole log lives, and whether it is archived alongside the README.</open>
+    <open>How physical tests are recorded so a model can read them later (photos, measurements, a log format).</open>
+  </unknowns>
+
+  <test>
+    Give this capsule, plus an idea that spans more than one medium, to two fresh models and the Authority.
+    They produce a locked roadmap and a first validated task, in the right medium, without anyone explaining the method.
+  </test>
+
+</capsule>

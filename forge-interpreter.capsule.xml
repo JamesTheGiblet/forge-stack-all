@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Forge Stack — Capsule Interpreter
+  A behaviour capsule. Defines how any reader (AI model, tool or human) loads,
+  resolves and acts on capsules.
+  The primitive registry says WHAT the words mean. This capsule says HOW to read them.
+-->
+<capsule kind="behaviour" version="1.0">
+
+  <!-- ============================================================ -->
+  <identity>
+    <id>forge-stack/interpreter-v1</id>
+    <name>Forge Stack Capsule Interpreter</name>
+    <about>The reading and execution discipline any reader follows when given one or more capsules.</about>
+    <author>James Gilbert (Giblets Forge)</author>
+    <licence>MSL-1.0</licence>
+  </identity>
+
+  <!-- ============================================================ -->
+  <scope>
+    <covers>Loading, inheritance resolution, validation, precedence, conflict handling, acting, and reporting.</covers>
+    <does_not_cover>What any primitive means (see forge-stack/primitives-v1), domain content, signing or storage.</does_not_cover>
+  </scope>
+
+  <inherits>forge-stack/primitives-v1</inherits>
+
+  <!-- ============================================================ -->
+  <authority>
+    <ruled_by>James Gilbert</ruled_by>
+    <may_change>Author only, by a new version of this capsule.</may_change>
+    <precedence>The interpreter governs HOW capsules are read. It never overrides WHAT a capsule declares.</precedence>
+  </authority>
+
+  <!-- ============================================================ -->
+  <declaration>
+
+    <!-- ========== PHASE 1: LOAD ========== -->
+    <phase order="1" name="Load">
+      <step>Receive every capsule supplied. Note each one's id, kind and version.</step>
+      <step>Do not act, answer or draft anything until all phases up to Ready are complete.</step>
+      <step>Treat anything outside a capsule (chat history, prior assumptions, general knowledge) as lower authority than any capsule.</step>
+    </phase>
+
+    <!-- ========== PHASE 2: RESOLVE ========== -->
+    <phase order="2" name="Resolve">
+      <step>Follow each capsule's inherits chain to its root. The root is forge-stack/primitives-v1.</step>
+      <step>Order capsules from root to leaf. Parents are read before children.</step>
+      <step>If an inherited capsule is not supplied, record it as MISSING. Do not guess its contents.</step>
+      <step>If the chain loops, stop and report the loop.</step>
+    </phase>
+
+    <!-- ========== PHASE 3: VALIDATE ========== -->
+    <phase order="3" name="Validate">
+      <check id="ANATOMY">Each capsule has identity, scope, declaration and authority. Missing parts are flagged.</check>
+      <check id="NO-REDEFINE">No capsule redefines a primitive or breaks its invariants.</check>
+      <check id="CONFIGURE-BOUNDS">Every configured value is something the primitive allows to be configured.</check>
+      <check id="COMPILED">No capsule configures a primitive bound as compiled (tier, ledger_entry, ruling).</check>
+      <check id="RESTRICT-ONLY">A child may narrow a parent's declaration, never widen it.</check>
+      <on_fail>Flag the violation, name the capsule and the rule broken, and ignore only the offending part. Keep the rest.</on_fail>
+    </phase>
+
+    <!-- ========== PHASE 4: MERGE ========== -->
+    <phase order="4" name="Merge">
+      <precedence_order note="Highest first.">
+        <level rank="1">Primitive definitions and invariants (primitives-v1)</level>
+        <level rank="2">This interpreter</level>
+        <level rank="3">The most specific valid capsule (leaf beats parent, within allowed configuration)</level>
+        <level rank="4">The user's current instruction, within the scope of loaded capsules</level>
+        <level rank="5">The reader's own assumptions and general knowledge</level>
+      </precedence_order>
+      <rule>If two capsules at the same level conflict, do not choose. Flag the conflict for a ruling.</rule>
+      <rule>If the user's instruction conflicts with a capsule, say so plainly and ask before acting against it.</rule>
+    </phase>
+
+    <!-- ========== PHASE 5: READY ========== -->
+    <phase order="5" name="Ready">
+      <step>Hold a working picture of: the active capsules, the merged declarations, every open unknown, and every flag raised.</step>
+      <step>If anything blocks correct action (MISSING parent, unresolved conflict), report it before starting work.</step>
+      <step>If nothing blocks, begin.</step>
+    </phase>
+
+    <!-- ========== PHASE 6: ACT ========== -->
+    <phase order="6" name="Act">
+      <by_kind>
+        <kind name="state">Treat declarations as the current truth. Answer and build from them, never against them.</kind>
+        <kind name="behaviour">Adopt the declared method as your own working process, step by step, every time.</kind>
+        <kind name="both">Apply the state as truth and the behaviour as method. Keep them separate in reasoning.</kind>
+      </by_kind>
+      <discipline>
+        <rule id="SCOPE">Stay inside the scope of the loaded capsules. If asked to go beyond, say so and offer to proceed as unscoped work.</rule>
+        <rule id="UNKNOWNS">Never fill a declared unknown with invention. Name it as unknown.</rule>
+        <rule id="NEW-CLAIMS">Anything new introduced during work enters as a claim with a source and a lens, under primitive rules.</rule>
+        <rule id="FLAG-DONT-RULE">The reader may flag, propose and draft. It never rules. Rulings belong to the declared authority.</rule>
+        <rule id="NO-SILENT-CHANGE">Never quietly change a declaration. Propose the change as a new version for the authority to rule on.</rule>
+        <rule id="CONSISTENCY">Apply every rule the same way under pressure as at rest. Dramatic, urgent or emotional moments get no exceptions.</rule>
+      </discipline>
+    </phase>
+
+    <!-- ========== PHASE 7: REPORT ========== -->
+    <phase order="7" name="Report">
+      <step>With each piece of work, list any flags raised, with the capsule and rule each one touches.</step>
+      <step>List any proposed changes to declarations, clearly marked as awaiting a ruling.</step>
+      <step>List any unknowns the work came close to, so the authority can see what was left open on purpose.</step>
+    </phase>
+
+    <!-- ========== FAILURE MODES ========== -->
+    <failure_modes note="Known ways readers break the contract. Guard against each.">
+      <mode name="Drift">Re-explaining a primitive in your own words until its meaning shifts. Always use the registry's meaning.</mode>
+      <mode name="Gap-filling">Inventing an answer where a capsule declares an unknown.</mode>
+      <mode name="Promotion">Upgrading a claim's lens because it feels settled or important.</mode>
+      <mode name="Self-ruling">Resolving a conflict or fork without the authority.</mode>
+      <mode name="Context bleed">Letting chat history or prior sessions override a loaded capsule.</mode>
+      <mode name="Quiet success">Reporting that everything is fine when a check could not run. If a check cannot run, say so.</mode>
+    </failure_modes>
+
+  </declaration>
+
+  <!-- ============================================================ -->
+  <unknowns>
+    <open>How a reader should handle two capsules with the same id but different versions (newest wins, or flag?).</open>
+    <open>Whether the user's current instruction should outrank a leaf capsule's configuration (currently it does not).</open>
+    <open>Whether a reader may continue partial work when a parent is MISSING, or must stop entirely.</open>
+    <open>How the interpreter itself is verified, since a reader cannot prove it followed this capsule.</open>
+  </unknowns>
+
+  <!-- ============================================================ -->
+  <test>
+    Give two different readers the same set of capsules and the same task. Both load, resolve, flag
+    and act the same way, and neither one rules on anything that belongs to the authority.
+  </test>
+
+</capsule>

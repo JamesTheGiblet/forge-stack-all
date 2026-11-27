@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Forge Stack — SCP (Semantic Capsule Protocol)
+  Spine stage 1: Declare. System: SCP. Artefact: sc.
+  The machinery that makes a capsule trustworthy: identity, schema, canonicalisation, signing, inheritance.
+-->
+<capsule kind="state" layer="L3" version="1.0">
+
+  <identity>
+    <id>forge-stack/scp-v1</id>
+    <name>SCP — Semantic Capsule Protocol</name>
+    <about>Declare stage. How a capsule becomes a signed, verifiable sc artefact.</about>
+    <author>James Gilbert (Giblets Forge)</author>
+    <licence>MSL-1.0</licence>
+  </identity>
+
+  <scope>
+    <covers>Terminology, the sc schema, identity and versioning, canonicalisation, signing, non-JSON artefacts, inheritance, supersession and tooling guards.</covers>
+    <does_not_cover>What a capsule means in intent (L0), or what any other stage does with it.</does_not_cover>
+  </scope>
+
+  <inherits>
+    <capsule>forge-stack/primitives-v1</capsule>
+    <capsule>forge-stack/interpreter-v1</capsule>
+    <capsule>forge-stack/layers-v1</capsule>
+  </inherits>
+
+  <authority>
+    <ruled_by>James Gilbert</ruled_by>
+    <may_change>Author only. Schema and canonicalisation changes are forward-only, versioned events.</may_change>
+  </authority>
+
+  <declaration>
+
+    <origin>The 4:47 AM problem: AI context fragmenting between sessions. SCP is the formal answer.</origin>
+
+    <terminology>
+      <term name="SCP">The protocol. Capitals, spelled out at first use.</term>
+      <term name="sc">The artefact. Lowercase, file extension .sc.json, no exceptions.</term>
+      <term name="capsule">Prose only. Never used in schemas, filenames or code.</term>
+      <term name="SCP Lite">A signed minimal subset that omits inherits and licence.</term>
+      <rule>British English throughout, including code identifiers: -ise not -ize (authorise, artefact).</rule>
+    </terminology>
+
+    <schema version="1.2">
+      <field name="scp_id">Stable identity. Required, non-empty. A content revision bumps the -vN suffix; a new identity is not a revision.</field>
+      <field name="scp_version">Schema version.</field>
+      <field name="created">ISO 8601 UTC.</field>
+      <field name="inherits">The constitution in force at signing. Historical, not a live pointer.</field>
+      <field name="declaration">The meaning itself.</field>
+      <field name="licence">MSL-1.0 (Meaning Sovereignty Licence).</field>
+      <field name="signature">{ key_id, algorithm: Ed25519, value }</field>
+      <field name="supersedes">Optional. The scp_id this capsule replaces.</field>
+    </schema>
+
+    <namespaces>
+      <ns name="forge-stack/*">Stack-level capsules (governance, stages).</ns>
+      <ns name="giblets-forge/style/*">Author-level capsules (james-voice, james-style, visual-identity).</ns>
+      <ns name="consumer namespaces">One per consumer (e.g. the-last-full-stop/*).</ns>
+    </namespaces>
+
+    <canonicalisation>
+      <current>
+        Signed over canonicalised JSON excluding the signature object, with no pre-hash:
+        json.dumps(sort_keys=True, separators=(',',':'), ensure_ascii=True). This is NOT RFC 8785 / JCS.
+      </current>
+      <known_weakness>Names a Python function rather than stating rules. Diverges from JavaScript on floats, exponents, -0.0, large integers, non-ASCII escaping and 0x7F, and drops trailing zeros (0.60 → 0.6).</known_weakness>
+      <scheme id="forge-c14n-1">
+        <rule>No fractional numbers in capsules. Bounded integers only.</rule>
+        <rule>Fractional values are normalised decimal strings with fixed places per field, grammar -?(0|[1-9][0-9]*)\.[0-9]{d}. "0.6" is invalid where two places are declared.</rule>
+        <rule>Escaping is specified explicitly, not left to ensure_ascii.</rule>
+        <rule>The scheme version sits inside the signed payload.</rule>
+        <rule>Enforced by sign.py.</rule>
+        <why>Capsules are meant to be human-audited. A malformed string fails loudly; a misread scale fails silently.</why>
+      </scheme>
+      <target>RFC 8785 / JCS as v2, introduced as a deliberate re-signing event, never rushed in alongside other changes.</target>
+    </canonicalisation>
+
+    <signing>
+      <identity>A did:key derived from the forge signing public key fills every capsule's signature.key_id.</identity>
+      <rule>Ed25519 signing is deterministic. Re-signing unchanged content gives byte-identical signatures, so "no diff" means nothing changed, not that nothing ran.</rule>
+      <rule>Placeholder key ids are a failure, not a pass.</rule>
+      <rule>Private keys are never committed. The key has been rotated once after a seed exposure; the current key is verified clean.</rule>
+      <rule>An unsigned capsule declares key_id and value as null. Signatures are never fabricated.</rule>
+    </signing>
+
+    <non_json_artefacts>
+      <rule>Docs, HTML and other non-JSON files are hash-pinned (sha256) inside a capsule AND carry a detached Ed25519 .sig sidecar over their raw bytes. Two independent verification paths per file, no exceptions.</rule>
+      <rule>Raw-byte signatures are vulnerable to line-ending changes. Set .gitattributes (e.g. eol=lf) before signing.</rule>
+      <rule>Only a genuinely fresh clone proves verification. A local pass, or a re-clone into a folder that already holds the files, does not.</rule>
+    </non_json_artefacts>
+
+    <inheritance_and_supersession>
+      <rule>inherits records the constitution in force at signing. Superseding governance does not invalidate old inherits.</rule>
+      <rule>Supersession is carried only by the supersedes field plus manifest membership. Never by renaming files (a .SUPERSEDED rename silently dropped a file from sign.py's glob).</rule>
+    </inheritance_and_supersession>
+
+    <tooling_guards>
+      <guard>sign.py hard-fails on any capsule missing a non-empty scp_id.</guard>
+      <guard>sign.py, freeze.py and ledger.py all glob sc/** and consumer/** recursively.</guard>
+      <guard>Every guard fails loudly. A guard that reports success when it could not check is a defect.</guard>
+    </tooling_guards>
+
+    <boundary>
+      <declarable>Leighton parameters, DataCube schema, lenses and namespaces, Keystone Gate tagging rules.</declarable>
+      <compiled_only>HAL (including its tier-to-consequence mapping) and ChronoSCRIBE. Both exist to check what the declaring side should not control.</compiled_only>
+    </boundary>
+
+  </declaration>
+
+  <unknowns>
+    <open>When the JCS (v2) re-signing event happens.</open>
+    <open>How the XML intent capsules in the hand-off bundle map onto signed .sc.json (they are intent-level, not yet sc).</open>
+  </unknowns>
+
+  <test>Two implementations in different languages canonicalise the same capsule to identical bytes and verify the same signature.</test>
+
+</capsule>
